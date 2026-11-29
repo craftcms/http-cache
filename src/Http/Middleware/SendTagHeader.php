@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Sends the response's tags in the header set by `tags.formatter`, for caches that read one.
  *
- * Only successful responses to GET and HEAD requests outside the control panel and actions get the header, the same
- * responses Craft collects element tags for. Without a formatter, it does nothing.
+ * Only successful responses get the header. Craft decides which requests have tags: it collects them for GET and HEAD
+ * requests outside the control panel, and other responses have none. Without a formatter, it does nothing.
  */
 readonly class SendTagHeader
 {
@@ -31,9 +31,6 @@ readonly class SendTagHeader
             $this->formatter === null
             || ! $response instanceof Response
             || ! $response->isSuccessful()
-            || ! $request->isMethodCacheable()
-            || $request->isCpRequest()
-            || $request->isActionRequest()
         ) {
             return $response;
         }

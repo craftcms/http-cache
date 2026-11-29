@@ -55,10 +55,19 @@ it('only tags eligible responses', function (string $method, string $uri, int $s
 })->with([
     'POST' => ['POST', '/page', 200],
     'control panel' => ['GET', 'cp', 200],
-    'action' => ['GET', '/actions/foo/bar', 200],
     'not found' => ['GET', '/page', 404],
     'server error' => ['GET', '/page', 500],
 ]);
+
+it('sends the tags of GET requests to actions', function () {
+    Route::get('/actions/foo/bar', function () {
+        CacheInfo::addTags(['action']);
+
+        return response('ok');
+    });
+
+    expect($this->get('/actions/foo/bar')->headers->get('Cache-Tag'))->toBe('action');
+});
 
 it('sends no tag header without a formatter', function () {
     config(['http-cache.tags.formatter' => null]);
