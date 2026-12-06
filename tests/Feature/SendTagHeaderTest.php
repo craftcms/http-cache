@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 use CraftCms\Cms\Cms;
 use CraftCms\Cms\Entry\Elements\Entry;
-use CraftCms\Cms\Support\Facades\CacheInfo;
+use CraftCms\Cms\Http\ResponseCacheInfo;
+use CraftCms\Cms\Support\Facades\CacheTags;
 use FOS\HttpCache\TagHeaderFormatter\CommaSeparatedTagHeaderFormatter;
 use Illuminate\Support\Facades\Route;
 
@@ -20,9 +21,9 @@ beforeEach(function () {
 it('sends element tags and tags added in PHP and Twig', function () {
     Route::get('/page', function () {
         Entry::find()->id(123)->one();
-        CacheInfo::addTags(['from-php']);
+        CacheTags::add(['from-php']);
 
-        return response(renderString("{% do CacheInfo.addTags(['from-twig']) %}ok"));
+        return response(renderString("{% do CacheTags.add(['from-twig']) %}ok"));
     });
 
     $tags = explode(',', (string) $this->get('/page')->headers->get('Cache-Tag'));
@@ -34,7 +35,7 @@ it('uses the configured formatter', function () {
     config(['http-cache.tags.formatter_options' => ['headerName' => 'Surrogate-Key', 'glue' => ' ']]);
 
     Route::get('/page', function () {
-        CacheInfo::addTags(['a', 'b']);
+        CacheTags::add(['a', 'b']);
 
         return response('ok', headers: ['Surrogate-Key' => 'existing']);
     });
@@ -46,7 +47,7 @@ it('only tags eligible responses', function (string $method, string $uri, int $s
     $uri = $uri === 'cp' ? '/'.Cms::config()->cpTrigger.'/page' : $uri;
 
     Route::match(['GET', 'HEAD', 'POST'], $uri, function () use ($status) {
-        CacheInfo::addTags(['page']);
+        CacheTags::add(['page']);
 
         return response('ok', $status);
     });
@@ -61,7 +62,7 @@ it('only tags eligible responses', function (string $method, string $uri, int $s
 
 it('sends the tags of GET requests to actions', function () {
     Route::get('/actions/foo/bar', function () {
-        CacheInfo::addTags(['action']);
+        CacheTags::add(['action']);
 
         return response('ok');
     });
@@ -74,7 +75,8 @@ it('sends no tag header without a formatter', function () {
 
     $tags = null;
     Route::get('/page', function () use (&$tags) {
-        $tags = CacheInfo::addTags(['page'])->getTags();
+        CacheTags::add(['page']);
+        $tags = app(ResponseCacheInfo::class)->getTags();
 
         return response('ok');
     });
