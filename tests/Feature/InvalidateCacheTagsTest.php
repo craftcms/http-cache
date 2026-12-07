@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use CraftCms\Cms\Cache\Caches;
 use CraftCms\Cms\Cache\Events\CacheTagsInvalidated;
 use CraftCms\Cms\Entry\Elements\Entry;
-use CraftCms\Cms\Support\Facades\CacheTags;
 use CraftCms\HttpCache\Facades\HttpCache;
 use FOS\HttpCache\ProxyClient\Noop;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -37,9 +37,9 @@ it('purges invalidated element tags once the request ends', function () {
     expect(purgedTags())->toBe(['element::5', 'element::'.Entry::class.'::*']);
 });
 
-it('purges custom tags invalidated with CacheTags', function () {
+it('purges custom tags invalidated with Caches', function () {
     Http::fake();
-    CacheTags::invalidate(['nav']);
+    app(Caches::class)->invalidateTags(['nav']);
     app()->terminate();
 
     expect(purgedTags())->toBe(['nav']);
