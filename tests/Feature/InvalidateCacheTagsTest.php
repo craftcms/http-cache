@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-use CraftCms\Cms\Element\Events\ElementCachesInvalidated;
+use CraftCms\Cms\Cache\Events\CacheTagsInvalidated;
 use CraftCms\Cms\Entry\Elements\Entry;
+use CraftCms\Cms\Support\Facades\CacheTags;
 use CraftCms\HttpCache\Facades\HttpCache;
 use FOS\HttpCache\ProxyClient\Noop;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -27,13 +28,21 @@ function purgedTags(): array
 
 it('purges invalidated element tags once the request ends', function () {
     Http::fake();
-    event(new ElementCachesInvalidated(['element::5', 'element::'.Entry::class.'::*'], new Entry(['id' => 5])));
+    event(new CacheTagsInvalidated(['element::5', 'element::'.Entry::class.'::*'], new Entry(['id' => 5])));
 
     Http::assertNothingSent();
 
     app()->terminate();
 
     expect(purgedTags())->toBe(['element::5', 'element::'.Entry::class.'::*']);
+});
+
+it('purges custom tags invalidated with CacheTags', function () {
+    Http::fake();
+    CacheTags::invalidate(['nav']);
+    app()->terminate();
+
+    expect(purgedTags())->toBe(['nav']);
 });
 
 it('invalidates every client that supports tags, not just the default', function () {
@@ -44,7 +53,7 @@ it('invalidates every client that supports tags, not just the default', function
         'zone_identifier' => 'second-zone',
     ]]);
 
-    event(new ElementCachesInvalidated(['element::5']));
+    event(new CacheTagsInvalidated(['element::5']));
     app()->terminate();
 
     $zones = Http::recorded()->map(fn (array $pair) => explode('/', $pair[0]->url())[6] ?? null)->sort()->values()->all();
@@ -67,7 +76,7 @@ it('invalidates the default client when it has no config entry', function () {
     HttpCache::extend('custom', fn () => $client);
     config(['http-cache.default' => 'custom']);
 
-    event(new ElementCachesInvalidated(['element::5']));
+    event(new CacheTagsInvalidated(['element::5']));
 
     expect($client->tags)->toBe(['element::5']);
 });
@@ -76,14 +85,14 @@ it('purges after each queued job', function () {
     Http::fake();
     config(['queue.default' => 'sync']);
 
-    dispatch(fn () => event(new ElementCachesInvalidated(['element::5'])));
+    dispatch(fn () => event(new CacheTagsInvalidated(['element::5'])));
 
     expect(purgedTags())->toContain('element::5');
 });
 
 it('skips drafts and revisions', function (array $attributes) {
     Http::fake();
-    event(new ElementCachesInvalidated(['element::5'], new Entry(['id' => 5, ...$attributes])));
+    event(new CacheTagsInvalidated(['element::5'], new Entry(['id' => 5, ...$attributes])));
 
     app()->terminate();
 
@@ -100,7 +109,7 @@ it('reports a failed purge instead of throwing', function () {
         $reported[] = $e;
     });
 
-    event(new ElementCachesInvalidated(['element::5']));
+    event(new CacheTagsInvalidated(['element::5']));
 
     expect(HttpCache::sendInvalidations())->toBe(0)
         ->and($reported)->not->toBeEmpty();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace CraftCms\HttpCache;
 
-use CraftCms\Cms\Element\Events\ElementCachesInvalidated;
+use CraftCms\Cms\Cache\Events\CacheTagsInvalidated;
 use CraftCms\HttpCache\Http\Middleware\SendTagHeader;
 use CraftCms\HttpCache\Listeners\InvalidateCacheTags;
 use FOS\HttpCache\TagHeaderFormatter\TagHeaderFormatter;
@@ -36,7 +36,7 @@ class HttpCacheServiceProvider extends ServiceProvider
     {
         $this->publishes([__DIR__.'/../config/http-cache.php' => config_path('http-cache.php')], 'http-cache-config');
 
-        Event::listen(ElementCachesInvalidated::class, InvalidateCacheTags::class);
+        Event::listen(CacheTagsInvalidated::class, InvalidateCacheTags::class);
 
         // Invalidations are queued and sent once, after the response, command or job that queued them.
         $sendInvalidations = fn () => $this->app->make(HttpCacheManager::class)->sendInvalidations();

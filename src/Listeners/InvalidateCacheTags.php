@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace CraftCms\HttpCache\Listeners;
 
+use CraftCms\Cms\Cache\Events\CacheTagsInvalidated;
 use CraftCms\Cms\Element\ElementHelper;
-use CraftCms\Cms\Element\Events\ElementCachesInvalidated;
 use CraftCms\HttpCache\HttpCacheManager;
 use FOS\HttpCache\CacheInvalidator;
 
@@ -13,7 +13,7 @@ use FOS\HttpCache\CacheInvalidator;
  * Invalidates the cached pages tagged with the tags Craft invalidated, on every client that can invalidate by tag.
  *
  * Element tags are the same ones Craft collects from element queries, so a page is invalidated when an element it
- * showed, or could have shown, changes. Custom tags, such as `nav`, come from `ElementCaches::invalidateTags()`.
+ * showed, or could have shown, changes. Custom tags, such as `nav`, come from `CacheTags::invalidate()`.
  * Invalidations for drafts and revisions are skipped, because visitors never see them. Clients that can't invalidate
  * by tag are skipped too; a driver without tags handles element changes itself.
  */
@@ -23,7 +23,7 @@ readonly class InvalidateCacheTags
         private HttpCacheManager $httpCache,
     ) {}
 
-    public function handle(ElementCachesInvalidated $event): void
+    public function handle(CacheTagsInvalidated $event): void
     {
         if ($event->element !== null && ElementHelper::isDraftOrRevision($event->element)) {
             return;
@@ -42,7 +42,7 @@ readonly class InvalidateCacheTags
             $invalidator = $this->httpCache->invalidator($name);
 
             if ($invalidator->supports(CacheInvalidator::TAGS)) {
-                $invalidator->invalidateTags(array_values($event->tags));
+                $invalidator->invalidateTags($event->tags);
             }
         }
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use CraftCms\Cms\Cms;
 use CraftCms\Cms\Entry\Elements\Entry;
-use CraftCms\Cms\Http\ResponseCacheInfo;
+use CraftCms\Cms\Http\ResponseDependencies;
 use CraftCms\Cms\Support\Facades\CacheTags;
 use FOS\HttpCache\TagHeaderFormatter\CommaSeparatedTagHeaderFormatter;
 use Illuminate\Support\Facades\Route;
@@ -76,7 +76,7 @@ it('sends no tag header without a formatter', function () {
     $tags = null;
     Route::get('/page', function () use (&$tags) {
         CacheTags::add(['page']);
-        $tags = app(ResponseCacheInfo::class)->getTags();
+        $tags = app(ResponseDependencies::class)->getTags();
 
         return response('ok');
     });
