@@ -43,7 +43,7 @@ it('uses the configured formatter', function () {
     expect($this->get('/page')->headers->all('surrogate-key'))->toBe(['existing', 'a b']);
 });
 
-it('only tags eligible responses', function (string $method, string $uri, int $status) {
+it('only tags cacheable responses', function (string $method, string $uri, int $status) {
     $uri = $uri === 'cp' ? '/'.Cms::config()->cpTrigger.'/page' : $uri;
 
     Route::match(['GET', 'HEAD', 'POST'], $uri, function () use ($status) {

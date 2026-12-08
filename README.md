@@ -23,7 +23,7 @@ A driver, such as a CDN integration or a static cache, builds on these:
 
 - `HttpCache::invalidator()` queues invalidations by tag or URL for a client; `HttpCache::extend()` registers a driver. Queued invalidations are sent once with `HttpCache::sendInvalidations()`, after each request, console command and queued job.
 - When Craft invalidates cache tags, such as an element's tags when it's saved or `nav` with `Caches::invalidateTags()`, the tags go to the default client and every client in `http-cache.clients` that can invalidate by tag. Any other client registered with `extend()` needs an entry there to receive them, such as `'static-cache' => []`.
-- Craft's `CraftCms\Cms\Http\ResponseCacheability` gives the response's tags (`getTags()`) and earliest expiry date (`getExpiryDate()`), for drivers that keep their own index or lifetime. Check its `isEligible()` before storing a response or adding your own shared-cache header, such as `CDN-Cache-Control`, so `no-store`, `no-cache`, `private`, expired and cookie-setting responses don't get one.
+- Craft's `CraftCms\Cms\Http\ResponseCacheability` gives the response's tags (`getTags()`) and earliest expiry date (`getExpiryDate()`), for drivers that keep their own index or lifetime. Check its `isCacheable()` before storing a response or adding your own shared-cache header, such as `CDN-Cache-Control`, so `no-store`, `no-cache`, `private`, expired and cookie-setting responses don't get one.
 
 ## Testing a plugin that uses it
 
