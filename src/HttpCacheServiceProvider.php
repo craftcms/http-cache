@@ -24,7 +24,6 @@ class HttpCacheServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/http-cache.php', 'http-cache');
 
-        $this->app->singletonIf(CacheProfile::class, DefaultCacheProfile::class);
         $this->app->singleton(HttpCacheManager::class, fn (Application $app) => new HttpCacheManager($app));
 
         $this->app->when(SendTagHeader::class)

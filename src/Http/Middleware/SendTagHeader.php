@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CraftCms\HttpCache\Http\Middleware;
 
 use Closure;
-use CraftCms\Cms\Cache\Caches;
+use CraftCms\Cms\Http\ResponseCacheability;
 use FOS\HttpCache\TagHeaderFormatter\TagHeaderFormatter;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 readonly class SendTagHeader
 {
     public function __construct(
-        private Caches $caches,
+        private ResponseCacheability $cacheability,
         private ?TagHeaderFormatter $formatter = null,
     ) {}
 
@@ -35,7 +35,7 @@ readonly class SendTagHeader
             return $response;
         }
 
-        $tags = $this->caches->getResponseTags();
+        $tags = $this->cacheability->getTags();
 
         if ($tags !== []) {
             $response->headers->set(
