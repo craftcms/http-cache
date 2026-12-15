@@ -10,6 +10,7 @@ This package handles:
 
 - **Clients:** named FOSHttpCache clients (Varnish, Fastly, Cloudflare, or your own through `HttpCache::extend()`) in `config/http-cache.php`, sent through Laravel's HTTP client.
 - **Tag header:** sends the response's tags from Craft's `ResponseCacheability::getTags()` in the header your `tags.formatter` sets.
+- **Shared cache lifetime:** with `shared_cache_control.header` set, such as to `CDN-Cache-Control`, tells a CDN how long it may store each response: the page's own lifetime, or `default_max_age` for pages without one, capped at the earliest collected expiry. Responses a shared cache mustn't store get `no-store`.
 - **Invalidation:** invalidates tagged pages on every client that supports tags when Craft invalidates cache tags, such as when an element is saved.
 
 It plays the role [FOSHttpCacheBundle](https://github.com/FriendsOfSymfony/FOSHttpCacheBundle) plays for Symfony, built on the [FOSHttpCache](https://github.com/FriendsOfSymfony/FOSHttpCache) library.

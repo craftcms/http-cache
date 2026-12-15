@@ -35,6 +35,13 @@
  *     'formatter_options' => ['headerName' => 'Surrogate-Key', 'glue' => ' '],
  * ],
  * ```
+ *
+ * Set `shared_cache_control.header`, such as `CDN-Cache-Control`, to tell a
+ * shared cache how long it may store each response. The lifetime comes from
+ * that header or the page's own `Cache-Control`, capped at the earliest
+ * collected expiry. Pages without a policy of their own get
+ * `default_max_age` and `default_stale_while_revalidate` (in seconds), if set.
+ * Responses a shared cache mustn't store get `no-store`.
  */
 
 declare(strict_types=1);
@@ -49,5 +56,10 @@ return [
     'tags' => [
         'formatter' => null,
         'formatter_options' => [],
+    ],
+    'shared_cache_control' => [
+        'header' => null,
+        'default_max_age' => null,
+        'default_stale_while_revalidate' => null,
     ],
 ];

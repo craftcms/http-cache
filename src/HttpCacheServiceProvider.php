@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CraftCms\HttpCache;
 
 use CraftCms\Cms\Cache\Events\CacheTagsInvalidated;
+use CraftCms\HttpCache\Http\Middleware\SendSharedCacheControl;
 use CraftCms\HttpCache\Http\Middleware\SendTagHeader;
 use CraftCms\HttpCache\Listeners\InvalidateCacheTags;
 use FOS\HttpCache\TagHeaderFormatter\TagHeaderFormatter;
@@ -46,8 +47,9 @@ class HttpCacheServiceProvider extends ServiceProvider
         /** @var HttpKernel $kernel */
         $kernel = $this->app->make(Kernel::class);
 
-        // First, so it sees the final response.
+        // First, so they see the final response.
         $kernel->prependMiddleware(SendTagHeader::class);
+        $kernel->prependMiddleware(SendSharedCacheControl::class);
     }
 
     private function tagHeaderFormatter(Application $app): ?TagHeaderFormatter
