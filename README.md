@@ -2,7 +2,11 @@
 
 Purges CDNs and caching proxies when Craft content changes, and sends response tags to caches that read them.
 
-Craft collects the elements each response depends on, plus tags added with `Caches::addTags()`. This package does the rest:
+Craft collects element dependencies and custom tags added with `CacheDependencyCollector::addTags()` on GET and HEAD requests outside the control panel.
+
+Routes in the `craft` group collect dependencies by default. Other Laravel routes can opt in with `->middleware(CollectCacheDependencies::class)`.
+
+This package handles:
 
 - **Clients:** named FOSHttpCache clients (Varnish, Fastly, Cloudflare, or your own through `HttpCache::extend()`) in `config/http-cache.php`, sent through Laravel's HTTP client.
 - **Tag header:** sends the response's tags from Craft's `ResponseCacheability::getTags()` in the header your `tags.formatter` sets.
@@ -22,7 +26,7 @@ php artisan vendor:publish --tag=http-cache-config
 A driver, such as a CDN integration or a static cache, builds on these:
 
 - `HttpCache::invalidator()` queues invalidations by tag or URL for a client; `HttpCache::extend()` registers a driver. Queued invalidations are sent once with `HttpCache::sendInvalidations()`, after each request, console command and queued job.
-- When Craft invalidates cache tags, such as an element's tags when it's saved or `nav` with `Caches::invalidateTags()`, the tags go to the default client and every client in `http-cache.clients` that can invalidate by tag. Any other client registered with `extend()` needs an entry there to receive them, such as `'static-cache' => []`.
+- When Craft saves an element or a plugin calls `CacheInvalidator::invalidateTags('nav')`, this package sends the affected tags to the default client and every configured client that supports tag invalidation. List any non-default client registered with `extend()` in `http-cache.clients`, for example `'static-cache' => []`.
 - Craft's `CraftCms\Cms\Http\ResponseCacheability` gives the response's tags (`getTags()`) and earliest expiry date (`getExpiryDate()`), for drivers that keep their own index or lifetime. Check its `isCacheable()` before storing a response or adding your own shared-cache header, such as `CDN-Cache-Control`, so `no-store`, `no-cache`, `private`, expired and cookie-setting responses don't get one.
 
 ## Testing a plugin that uses it

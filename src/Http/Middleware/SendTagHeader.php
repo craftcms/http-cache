@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Sends the response's tags in the header set by `tags.formatter`, for caches that read one.
  *
- * Only successful responses get the header. Craft decides which requests have tags: it collects them for GET and HEAD
- * requests outside the control panel, and other responses have none. Without a formatter, it does nothing.
+ * Only successful responses get the header. Craft collects tags on routes in the `craft` group and routes
+ * that opt in with `CollectCacheDependencies`. Without a formatter, this middleware does nothing.
  */
 readonly class SendTagHeader
 {
