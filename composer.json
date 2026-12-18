@@ -1,6 +1,6 @@
 {
     "name": "craftcms/http-cache",
-    "description": "HTTP cache tags, cache policy, and CDN invalidation for Craft CMS",
+    "description": "HTTP cache tags and CDN invalidation for Craft CMS",
     "keywords": [
         "craftcms",
         "cache",
@@ -17,12 +17,12 @@
     ],
     "require": {
         "php": "^8.5",
-        "craftcms/cms": "6.x-dev",
+        "craftcms/cms": "dev-remove-cache-special-cases#4b020931d22037c63e0e08b8ab6e10525b2d35e7 as 6.x-dev",
         "friendsofsymfony/http-cache": "^3.2",
         "php-http/guzzle7-adapter": "^1.1"
     },
     "require-dev": {
-        "craftcms/cms-assets": "6.x-dev",
+        "craftcms/cms-assets": "6.x-dev as dev-remove-cache-special-cases",
         "larastan/larastan": "^3.13",
         "laravel/pint": "^1.22",
         "orchestra/testbench": "^11.0",

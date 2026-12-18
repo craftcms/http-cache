@@ -55,8 +55,6 @@ it('uses the configured formatter', function () {
 });
 
 it('skips requests without collection and unsuccessful responses', function (string $method, string $uri, int $status) {
-    $uri = $uri === 'cp' ? '/'.Cms::config()->cpTrigger.'/page' : $uri;
-
     Route::middleware(CollectCacheDependencies::class)->match(['GET', 'HEAD', 'POST'], $uri, function () use ($status) {
         CacheDependencyCollector::addTags('page');
 
@@ -66,20 +64,24 @@ it('skips requests without collection and unsuccessful responses', function (str
     $this->call($method, $uri)->assertStatus($status)->assertHeaderMissing('Cache-Tag');
 })->with([
     'POST' => ['POST', '/page', 200],
-    'control panel' => ['GET', 'cp', 200],
     'not found' => ['GET', '/page', 404],
     'server error' => ['GET', '/page', 500],
 ]);
 
-it('sends the tags of GET requests to actions', function () {
-    Route::middleware(CollectCacheDependencies::class)->get('/actions/foo/bar', function () {
-        CacheDependencyCollector::addTags('action');
+it('sends the tags of GET requests to actions and the control panel', function (string $uri) {
+    $uri = $uri === 'cp' ? '/'.Cms::config()->cpTrigger.'/page' : $uri;
+
+    Route::middleware(CollectCacheDependencies::class)->get($uri, function () {
+        CacheDependencyCollector::addTags('page');
 
         return response('ok');
     });
 
-    $this->get('/actions/foo/bar')->assertOk()->assertHeader('Cache-Tag', 'action');
-});
+    $this->get($uri)->assertOk()->assertHeader('Cache-Tag', 'page');
+})->with([
+    'action' => ['/actions/foo/bar'],
+    'control panel' => ['cp'],
+]);
 
 it('sends no tag header without a formatter', function () {
     config(['http-cache.tags.formatter' => null]);
