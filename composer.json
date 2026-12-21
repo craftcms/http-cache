@@ -17,12 +17,12 @@
     ],
     "require": {
         "php": "^8.5",
-        "craftcms/cms": "dev-remove-cache-special-cases#c642bc5a6040d8c8a8ea697068eac2324db35b32 as 6.x-dev",
+        "craftcms/cms": "6.x-dev",
         "friendsofsymfony/http-cache": "^3.2",
         "php-http/guzzle7-adapter": "^1.1"
     },
     "require-dev": {
-        "craftcms/cms-assets": "6.x-dev as dev-remove-cache-special-cases",
+        "craftcms/cms-assets": "6.x-dev",
         "larastan/larastan": "^3.13",
         "laravel/pint": "^1.22",
         "orchestra/testbench": "^11.0",
