@@ -8,7 +8,7 @@
         "http-cache"
     ],
     "homepage": "https://github.com/craftcms/http-cache",
-    "license": "proprietary",
+    "license": "0BSD",
     "authors": [
         {
             "name": "Pixel & Tonic",
