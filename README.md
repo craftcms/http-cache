@@ -2,6 +2,11 @@
 
 Sends cache tag headers and purges CDNs and caching proxies when Craft content changes. Built on [FOSHttpCache](https://github.com/FriendsOfSymfony/FOSHttpCache), like [FOSHttpCacheBundle](https://github.com/FriendsOfSymfony/FOSHttpCacheBundle) for Symfony.
 
+## How it works
+
+- **Tags.** Craft collects tags on GET and HEAD requests to routes in the `craft` group. Other routes opt in with `->middleware(CollectCacheDependencies::class)`. `SendTagHeader` sends them in the header `tags.formatter` sets; with no formatter, no header.
+- **Purging.** When Craft invalidates tags, such as on an element save or `CacheInvalidator::invalidateTags('nav')`, they go to the default client and every configured client that can invalidate by tag. Drafts and revisions are skipped. Purges are sent once, after each request, console command and queued job.
+
 ## Installation
 
 ```sh
@@ -29,9 +34,6 @@ return [
     ],
 ];
 ```
-
-- **Tags.** Craft collects tags on GET and HEAD requests to routes in the `craft` group. Other routes opt in with `->middleware(CollectCacheDependencies::class)`. `SendTagHeader` sends them in the header `tags.formatter` sets; with no formatter, no header.
-- **Purging.** When Craft invalidates tags, such as on an element save or `CacheInvalidator::invalidateTags('nav')`, they go to the default client and every client in `clients` that can invalidate by tag. Drafts and revisions are skipped. Purges are sent once, after each request, console command and queued job.
 
 ## Drivers
 
