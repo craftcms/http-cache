@@ -20,7 +20,7 @@ return [
         'site' => [
             'driver' => 'fastly',
             'service_identifier' => env('FASTLY_SERVICE'),
-            'authentication_key' => env('FASTLY_KEY'),
+            'authentication_token' => env('FASTLY_TOKEN'),
         ],
     ],
     'tags' => [
